@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Office Bingo Bash 🎱</title>
+  <meta name="description" content="A fun bingo host helper: guess-the-number hints, a live called-numbers board and a prize tracker.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎱</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">B</span>
+      <h1 id="gameTitle" contenteditable="true" spellcheck="false" title="Click to rename your game">Office Bingo Bash</h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="calledCount">0</b><span>called</span></div>
+      <div class="stat"><b id="leftCount">99</b><span>left</span></div>
+      <div class="stat"><b id="prizeCount">0/0</b><span>prizes won</span></div>
+    </div>
+    <div class="toolbar">
+      <span id="syncStatus" class="sync-pill" data-status="local" title="Game is saved in this browser only">💾 This device</span>
+      <button type="button" id="shareBtn" class="btn" title="Show the players' screen link and QR code">📱<span class="btn-label"> Players</span></button>
+      <button type="button" id="undoBtn" class="btn" title="Undo the last called ball">↩️<span class="btn-label"> Undo</span></button>
+      <button type="button" id="soundBtn" class="btn icon" title="Sound effects on/off">🔔</button>
+      <button type="button" id="voiceBtn" class="btn icon" title="Read hints and calls aloud on/off">🎙️</button>
+      <button type="button" id="fullscreenBtn" class="btn icon" title="Full screen (great for projectors)">⛶</button>
+      <button type="button" id="newGameBtn" class="btn danger" title="Clear the board and winners">🔄<span class="btn-label"> New game</span></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Game status: last ball, called numbers, and an optional way to type/draw a ball -->
+    <section class="panel station" aria-label="Game status">
+      <div class="last-called">
+        <div id="lastBall" class="last-ball"></div>
+        <div>
+          <div class="label">Last ball</div>
+          <div id="lastCall" class="last-call"></div>
+          <div id="lastMeta" class="muted small"></div>
+        </div>
+      </div>
+
+      <div class="history">
+        <div class="label">Called so far</div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+
+      <form id="rollForm" class="roll-form" autocomplete="off">
+        <div class="input-row">
+          <input id="ballInput" class="ball-input" type="text" inputmode="numeric" maxlength="2" placeholder="Type a number" title="Two digits open hints instantly; for 1–9 press Enter or type 07" aria-label="Type a ball number from 1 to 99">
+          <button type="button" id="drawBtn" class="btn icon" title="No ball machine? Draw a random ball">🎲</button>
+        </div>
+        <div id="entryHelp" class="entry-help" hidden></div>
+      </form>
+    </section>
+
+    <!-- 1–99 board -->
+    <section class="panel board-panel" aria-label="Number board">
+      <div class="panel-head">
+        <h2>Board</h2>
+        <span class="muted small">Tap for hints · double-tap to mark rolled · double-tap a lit one to unmark</span>
+      </div>
+      <div id="board" class="board"></div>
+      <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+    </section>
+
+    <!-- Prizes / claims -->
+    <section class="panel prizes-panel" aria-label="Prizes">
+      <div class="panel-head">
+        <h2>🏆 Prizes</h2>
+        <span class="muted small">Claim a prize when someone shouts!</span>
+      </div>
+      <ul id="prizeList" class="prize-list"></ul>
+      <form id="addPrizeForm" class="add-prize" autocomplete="off">
+        <input id="newPrizeName" maxlength="40" placeholder="Add a prize, e.g. Second House" aria-label="New prize name">
+        <button type="submit" class="btn">＋ Add</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Tap a number for hints, double-tap to mark it rolled. Keyboard: <kbd>0–9</kbd> type a ball (for 1–9 press <kbd>Enter</kbd> or type 07) ·
+    <kbd>T</kbd> timer · <kbd>R</kbd> mark rolled · <kbd>Esc</kbd> close pop-up. Progress is saved in this browser automatically.
+  </footer>
+
+  <!-- Hint popup: opens when a number is picked -->
+  <div id="hintPopup" class="hint-popup" hidden>
+    <div class="hint-card" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+      <button type="button" id="closeHintBtn" class="hint-close" aria-label="Close">✕</button>
+      <div class="hint-head">
+        <div id="hintBall" class="mystery" aria-hidden="true">?</div>
+        <div>
+          <div id="hintTitle" class="hint-title">Hints for this ball</div>
+          <div id="hintProgress" class="muted small"></div>
+        </div>
+      </div>
+      <div class="timer-bar" aria-hidden="true"><span id="timerBar"></span></div>
+      <ol id="hintList" class="hint-list" aria-live="polite"></ol>
+      <div class="hint-actions">
+        <button type="button" id="timerBtn" class="btn">⏱️ 10s timer</button>
+        <button type="button" id="revealBtn" class="btn primary big">✅ Mark as rolled</button>
+      </div>
+      <button type="button" id="cancelHintBtn" class="btn link">Not this one — cancel</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay-content">
+      <div id="overlayBall" class="overlay-ball"></div>
+      <div id="overlayTitle" class="overlay-title"></div>
+      <div id="overlaySubtitle" class="overlay-subtitle"></div>
+      <div class="overlay-dismiss">Click anywhere to continue</div>
+    </div>
+  </div>
+
+  <dialog id="claimDialog" class="dialog">
+    <form method="dialog" id="claimForm">
+      <h2>🏆 Claim: <span id="claimPrizeName"></span></h2>
+      <label class="field">Winner name(s)
+        <input id="winnerName" required maxlength="60" placeholder="e.g. Priya & Ram">
+      </label>
+      <label class="field">Check their ticket <span class="muted small">(optional — type the numbers for this pattern)</span>
+        <textarea id="ticketNumbers" rows="2" placeholder="e.g. 4 17 23 56 88"></textarea>
+      </label>
+      <div id="ticketResult" class="ticket-result" aria-live="polite"></div>
+      <!-- Confirm comes first so Enter submits it; CSS shows the buttons right-to-left. -->
+      <div class="dialog-actions">
+        <button value="confirm" class="btn primary">🏆 Confirm winner</button>
+        <button value="bogey" formnovalidate class="btn danger" title="False claim!">🙅 Bogey!</button>
+        <button value="cancel" formnovalidate class="btn ghost">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Players' screen link + QR code -->
+  <dialog id="shareDialog" class="dialog share-dialog">
+    <h2>📱 Players' screen</h2>
+    <p class="muted small">Players scan this to follow the game live: last ball, board and prize winners.</p>
+    <div id="qrBox" class="qr-box" aria-label="QR code for the players' screen"></div>
+    <div class="share-link">
+      <input id="shareUrl" readonly aria-label="Players' screen link">
+      <button type="button" id="copyLinkBtn" class="btn">Copy</button>
+    </div>
+    <p id="shareNote" class="share-note small"></p>
+    <div id="accountBox" class="account-box small" hidden>
+      Hosting as <b id="accountEmail"></b>
+      <button type="button" id="signOutBtn" class="btn small ghost">Sign out</button>
+    </div>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn primary">Done</button>
+      <a id="openPlayersLink" class="btn ghost" target="_blank" rel="noopener">Open players' screen ↗</a>
+    </form>
+  </dialog>
+
+  <!-- Host sign-in (only when cloud sync is set up) -->
+  <div id="hostGate" class="host-gate" hidden>
+    <div class="gate-card">
+      <span class="logo gate-logo" aria-hidden="true">B</span>
+      <h2>Host sign-in</h2>
+      <p id="gateText" class="muted">Connecting…</p>
+      <button type="button" id="signInBtn" class="btn primary big" hidden>Sign in with Google</button>
+      <button type="button" id="gateSignOutBtn" class="btn ghost" hidden>Use a different account</button>
+      <a class="btn link" href="players.html">Looking for the players' screen?</a>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/hints.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

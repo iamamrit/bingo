@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Office Bingo Bash · Players 🎱</title>
+  <meta name="description" content="Follow the bingo game live: last ball, called numbers and prize winners.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎱</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="players-page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">B</span>
+      <h1 id="gameTitle">Office Bingo Bash</h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="calledCount">0</b><span>called</span></div>
+      <div class="stat"><b id="leftCount">99</b><span>left</span></div>
+      <div class="stat"><b id="prizeCount">0/0</b><span>prizes won</span></div>
+    </div>
+    <span id="liveStatus" class="sync-pill" data-status="connecting">Connecting…</span>
+  </header>
+
+  <main class="players-layout">
+    <section class="panel now-panel" aria-label="Last ball">
+      <div class="label">Last ball</div>
+      <div class="now">
+        <div id="lastBall" class="last-ball"></div>
+        <div>
+          <div id="lastCall" class="last-call"></div>
+          <div id="lastMeta" class="muted small"></div>
+        </div>
+      </div>
+      <div class="label">Called so far (newest first)</div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <section class="panel board-panel" aria-label="Board">
+      <div class="panel-head">
+        <h2>Board</h2>
+        <span class="muted small">Lit numbers have been called · the yellow one is the latest</span>
+      </div>
+      <div id="board" class="board"></div>
+    </section>
+
+    <section class="panel prizes-panel" aria-label="Prizes">
+      <div class="panel-head"><h2>🏆 Prizes</h2></div>
+      <ul id="prizeList" class="prize-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">This screen updates live — no need to refresh. Good luck! 🍀</footer>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/hints.js"></script>
+  <script src="js/players.js"></script>
+</body>
+</html>
