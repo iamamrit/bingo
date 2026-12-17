@@ -68,6 +68,7 @@ Notes:
 - Games and winner names are stored in your Firebase project. Players' screens only read them. Anyone who can open the site can create a game on your free project.
 - Sign-in needs the site served over `https://` (GitHub Pages) or `http://localhost`, not opened as a file.
 - **🔄 New game** clears your own game; it doesn't affect anyone else's.
+- **This-device mode:** on the sign-in screen, **💾 Play on this device only** skips sign-in and keeps the game in that browser (the players' screen then only updates in the same browser, e.g. a projector window). Switch either way from the **📱 Players** dialog. When you switch back to online hosting, your online game replaces this device's game.
 - Without the setup, `players.html` still works in the same browser, e.g. in a second window on a projector.
 
 ## Customising
