@@ -48,26 +48,26 @@ Double-click `index.html`. That's it.
 
 Out of the box the game is saved in one browser. Add a free [Firebase](https://firebase.google.com/) project to get:
 
-- **Host screen (`index.html`)**: only your Google account can run it. The game lives in the cloud, so you can sign in on any phone or laptop and carry on where you left off.
-- **Players' screen (`players.html`)**: anyone with the link or QR code can watch live (last ball, board, called numbers, prize winners). No sign-in needed. The host's **📱 Players** button shows the QR code.
+- **Host screen (`index.html`)**: anyone signs in with their own Google account and gets **their own game**. Only they can change it. The game lives in the cloud, so they can sign in on any phone or laptop and carry on where they left off.
+- **Players' screen (`players.html?game=…`)**: anyone with the host's link or QR code can watch that host's game live (last ball, board, called numbers, prize winners). No sign-in needed. Each host's **📱 Players** button shows the QR code for their own game.
 
 One-time setup (about 10 minutes, free Spark plan):
 
 1. Go to the [Firebase console](https://console.firebase.google.com/), click **Create a project**, and give it a name (e.g. `office-bingo`). You can skip Google Analytics.
 2. **Add a web app:** on the project home, click the **`</>` (Web)** icon, give it a nickname, and register it (no hosting needed). Copy the `firebaseConfig` values it shows.
-3. **Turn on Google sign-in:** **Build → Authentication → Get started → Sign-in method → Google → Enable → Save**. Then open **Settings → Authorized domains**, click **Add domain**, and add `<your-user>.github.io`.
-4. **Create the database:** **Build → Firestore Database → Create database**. Pick a nearby location (e.g. `asia-south1`, Mumbai) and **Start in production mode**.
-5. **Set who can host:** in Firestore, open the **Rules** tab, paste the contents of [`firestore.rules`](firestore.rules), replace `you@example.com` with your Gmail address (lower-case), and click **Publish**.
-6. **Connect the site:** edit [`js/firebase-config.js`](js/firebase-config.js). Paste the config from step 2 as `firebase: { ... }` and put the same Gmail address in `hostEmails`. Then commit and push.
+3. **Turn on Google sign-in:** **Security → Authentication → Get started → Sign-in method → Google → Enable → Save**. Then open **Settings → Authorized domains**, click **Add domain**, and add `<your-user>.github.io`.
+4. **Create the database:** **Databases & Storage → Firestore → Create database**. Pick a nearby location (e.g. `asia-south1`, Mumbai) and **Start in production mode**.
+5. **Protect each game:** in Firestore, open the **Rules** tab, paste the contents of [`firestore.rules`](firestore.rules), and click **Publish**.
+6. **Connect the site:** edit [`js/firebase-config.js`](js/firebase-config.js), paste the config from step 2 as `firebase: { ... }`, then commit and push.
 
-Then open `https://<your-user>.github.io/office-bingo/`, sign in with Google, and press **📱 Players** to show the QR code.
+Then open `https://<your-user>.github.io/<repo>/`, sign in with Google, and press **📱 Players** to show the QR code.
 
 Notes:
 
-- The Firebase web config isn't a secret (it's meant to be public); the Firestore rules are what stop anyone else from changing the game.
-- The game and winner names are stored in your Firebase project. Players' screens only read it.
+- The Firebase web config isn't a secret (it's meant to be public); the Firestore rules are what stop anyone from changing someone else's game.
+- Games and winner names are stored in your Firebase project. Players' screens only read them. Anyone who can open the site can create a game on your free project.
 - Sign-in needs the site served over `https://` (GitHub Pages) or `http://localhost`, not opened as a file.
-- To run another game later without losing this one, change `gameId` in `js/firebase-config.js`.
+- **🔄 New game** clears your own game; it doesn't affect anyone else's.
 - Without the setup, `players.html` still works in the same browser, e.g. in a second window on a projector.
 
 ## Customising
