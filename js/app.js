@@ -34,6 +34,7 @@
     copyLinkBtn: $('copyLinkBtn'), shareNote: $('shareNote'), openPlayersLink: $('openPlayersLink'),
     accountBox: $('accountBox'), accountEmail: $('accountEmail'), signOutBtn: $('signOutBtn'),
     hostGate: $('hostGate'), gateText: $('gateText'), signInBtn: $('signInBtn'), gateSignOutBtn: $('gateSignOutBtn'),
+    localModeBtn: $('localModeBtn'), modeSwitchBtn: $('modeSwitchBtn'),
   };
 
   // ---- State ----
@@ -56,7 +57,11 @@
   let pending = null; // { n, hints, read: Set } while the audience is guessing
 
   // Optional cloud sync (js/firebase-config.js). The cloud copy is the source of truth once the host signs in.
-  const cloud = window.BingoCloud && window.BingoCloud.enabled ? window.BingoCloud : null;
+  // The host can also choose "this device only" mode, which skips sign-in and keeps the game in this browser.
+  const MODE_KEY = 'officeBingo.mode';
+  const cloudAvailable = Boolean(window.BingoCloud && window.BingoCloud.enabled);
+  const localMode = !cloudAvailable || localStorage.getItem(MODE_KEY) === 'local';
+  const cloud = cloudAvailable && !localMode ? window.BingoCloud : null;
   let cloudLive = false;
   let cloudGameId = null; // the signed-in host's user id = their own game
 
@@ -777,6 +782,7 @@
   const playersUrl = () => {
     const url = new URL('players.html', window.location.href);
     if (cloud && cloudGameId) url.searchParams.set('game', cloudGameId);
+    else if (cloudAvailable) url.searchParams.set('mode', 'local');
     return url.href;
   };
 
@@ -794,14 +800,34 @@
     }
     const onWeb = /^https?:$/.test(window.location.protocol);
     if (!cloud) {
-      el.shareNote.textContent = 'Cloud sync is off, so the players\' screen only updates in this browser (handy for a projector or second window). To let players use their own phones, set up cloud sync: see README → "Play across devices".';
+      el.shareNote.textContent = cloudAvailable
+        ? 'This-device mode: the players\' screen only updates in this browser (handy for a projector or second window). Switch to online hosting so players can follow on their own phones.'
+        : 'Cloud sync is off, so the players\' screen only updates in this browser (handy for a projector or second window). To let players use their own phones, set up cloud sync: see README → "Play across devices".';
     } else if (!onWeb) {
       el.shareNote.textContent = 'This page is opened from a file, so phones can\'t reach the link. Publish the site (e.g. GitHub Pages) and open the QR code from there.';
     } else {
       el.shareNote.textContent = 'Live for everyone with the link: no sign-in needed to watch.';
     }
+    el.modeSwitchBtn.hidden = !cloudAvailable;
+    el.modeSwitchBtn.textContent = localMode ? '☁️ Switch to online hosting (sign in)' : '💾 Switch to this-device mode';
     el.shareDialog.showModal();
   }
+
+  function switchMode() {
+    if (localMode) {
+      if (!confirm('Switch to online hosting?\n\nYou\'ll sign in with Google. If you already have an online game, it replaces the game on this device.')) return;
+      localStorage.removeItem(MODE_KEY);
+    } else {
+      if (!confirm('Switch to this-device mode?\n\nThe game stays in this browser only, and players\' phones stop getting updates. Your online game is kept for when you switch back.')) return;
+      localStorage.setItem(MODE_KEY, 'local');
+    }
+    window.location.reload();
+  }
+  el.modeSwitchBtn.addEventListener('click', switchMode);
+  el.localModeBtn.addEventListener('click', () => {
+    localStorage.setItem(MODE_KEY, 'local');
+    window.location.reload();
+  });
 
   el.shareBtn.addEventListener('click', openShare);
   el.copyLinkBtn.addEventListener('click', async () => {
@@ -819,6 +845,7 @@
     el.gateText.textContent = text;
     el.signInBtn.hidden = !signIn;
     el.gateSignOutBtn.hidden = !signOut;
+    el.localModeBtn.hidden = !(signIn || signOut);
     el.hostGate.hidden = false;
   }
 

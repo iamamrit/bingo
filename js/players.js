@@ -210,8 +210,9 @@
 
   // ---- Start ----
   render(normalise(null));
-  if (cloud) {
-    const gameId = new URLSearchParams(window.location.search).get('game');
+  const params = new URLSearchParams(window.location.search);
+  if (cloud && params.get('mode') !== 'local') {
+    const gameId = params.get('game');
     if (!cloud.isValidGameId(gameId)) {
       setLive('offline', '📷 Scan the host\'s QR code');
       el.lastCall.textContent = 'No game selected';
