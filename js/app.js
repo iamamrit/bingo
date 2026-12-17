@@ -58,6 +58,7 @@
   // Optional cloud sync (js/firebase-config.js). The cloud copy is the source of truth once the host signs in.
   const cloud = window.BingoCloud && window.BingoCloud.enabled ? window.BingoCloud : null;
   let cloudLive = false;
+  let cloudGameId = null; // the signed-in host's user id = their own game
 
   // Only these fields are shared with other devices and the players' screen.
   const sharedState = () => ({ title: state.title, called: [...state.called], prizes: state.prizes });
@@ -73,7 +74,7 @@
 
   function pushToCloud() {
     setSync('saving');
-    cloud.saveGame(sharedState())
+    cloud.saveGame(cloudGameId, sharedState())
       .then(() => setSync('synced'))
       .catch((err) => {
         setSync('offline', err.message);
@@ -773,7 +774,11 @@
   }
 
   // ---- Players' screen (link + QR code) ----
-  const playersUrl = () => new URL('players.html', window.location.href).href;
+  const playersUrl = () => {
+    const url = new URL('players.html', window.location.href);
+    if (cloud && cloudGameId) url.searchParams.set('game', cloudGameId);
+    return url.href;
+  };
 
   function openShare() {
     const url = playersUrl();
@@ -833,35 +838,40 @@
 
   function startCloud() {
     setSync('connecting');
-    showGate('Connecting to the game…');
+    showGate('Connecting…');
     cloud.initHost().then(() => {
       let unwatch = null;
       cloud.onAuthChange((user) => {
         if (unwatch) { unwatch(); unwatch = null; }
         cloudLive = false;
+        cloudGameId = null;
         el.accountBox.hidden = true;
         if (!user) {
-          showGate('Sign in with the host\'s Google account to run the game.', { signIn: true });
+          showGate('Sign in with your Google account to host your own game. Your players follow it with the QR code.', { signIn: true });
           return;
         }
-        if (!cloud.isHost(user)) {
-          showGate(`${user.email} isn't a host for this game. Players can watch on the players' screen.`, { signOut: true });
-          return;
-        }
-        el.accountEmail.textContent = user.email;
+        // Local copy belongs to someone else (shared browser): don't carry their game over.
+        const localIsMine = !state.ownerUid || state.ownerUid === user.uid;
+        cloudGameId = user.uid;
+        state.ownerUid = user.uid;
+        el.accountEmail.textContent = user.email || user.displayName || 'you';
         el.accountBox.hidden = false;
-        showGate('Loading the game…');
+        showGate('Loading your game…');
         let first = true;
-        unwatch = cloud.watchGame((data, meta) => {
+        unwatch = cloud.watchGame(cloudGameId, (data, meta) => {
           if (first) {
             first = false;
             cloudLive = true;
             el.hostGate.hidden = true;
             if (data) {
               applyRemote(data);
+              saveLocal();
               setSync('synced');
             } else {
-              pushToCloud(); // first time hosting: publish this device's game
+              // First time this account hosts: publish this device's game, or start fresh.
+              if (!localIsMine) resetGame();
+              save();
+              render();
             }
             return;
           }
@@ -870,13 +880,21 @@
         }, (err) => {
           cloudLive = false;
           setSync('offline', err.message);
-          showGate(`Couldn't load the game: ${err.message}`, { signOut: true });
+          showGate(`Couldn't load your game: ${err.message}`, { signOut: true });
         });
       });
     }).catch((err) => {
       setSync('offline', err.message);
       showGate(`Couldn't reach the cloud (${err.message}). Check your internet connection and reload.`);
     });
+  }
+
+  function resetGame() {
+    state.title = DEFAULT_TITLE;
+    state.called = [];
+    state.prizes = freshPrizes();
+    cancelHints();
+    applyTitle();
   }
 
   el.signInBtn.addEventListener('click', () => {

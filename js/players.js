@@ -211,8 +211,15 @@
   // ---- Start ----
   render(normalise(null));
   if (cloud) {
+    const gameId = new URLSearchParams(window.location.search).get('game');
+    if (!cloud.isValidGameId(gameId)) {
+      setLive('offline', '📷 Scan the host\'s QR code');
+      el.lastCall.textContent = 'No game selected';
+      el.lastMeta.textContent = 'Ask the host to show the 📱 Players QR code, and scan it to follow their game.';
+      return;
+    }
     cloud.initViewer().then(() => {
-      cloud.watchGame((data, meta) => {
+      cloud.watchGame(gameId, (data, meta) => {
         setLive(meta.fromCache ? 'offline' : 'live', meta.fromCache ? '⚠️ Reconnecting…' : '🟢 Live');
         if (data) update(data);
         else setLive('connecting', '⏳ Waiting for the host…');
