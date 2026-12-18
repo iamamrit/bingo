@@ -188,6 +188,7 @@
 
   // Celebrate what changed since the last update (but not on first load).
   let previous = null;
+  let gameKey = 'local';
   function update(data) {
     const game = normalise(data);
     if (previous) {
@@ -201,6 +202,7 @@
     }
     previous = game;
     render(game);
+    if (window.BingoTickets) window.BingoTickets.update(game, gameKey);
   }
 
   function setLive(status, text) {
@@ -210,6 +212,7 @@
 
   // ---- Start ----
   render(normalise(null));
+  if (window.BingoTickets) window.BingoTickets.init({ tiles, toast, confetti });
   const params = new URLSearchParams(window.location.search);
   if (cloud && params.get('mode') !== 'local') {
     const gameId = params.get('game');
@@ -219,6 +222,7 @@
       el.lastMeta.textContent = 'Ask the host to show the 📱 Players QR code, and scan it to follow their game.';
       return;
     }
+    gameKey = gameId;
     cloud.initViewer().then(() => {
       cloud.watchGame(gameId, (data, meta) => {
         setLive(meta.fromCache ? 'offline' : 'live', meta.fromCache ? '⚠️ Reconnecting…' : '🟢 Live');
