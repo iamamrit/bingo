@@ -570,13 +570,14 @@ a.btn { color: inherit; text-decoration: none; }
 .players-layout {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-  grid-template-areas: "now board" "prizes board";
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  grid-template-areas: "now board" "tickets board" "prizes board";
   align-items: start;
   gap: 14px 18px;
   padding: 14px 20px 18px;
 }
 .players-page .now-panel { grid-area: now; }
+.players-page .tickets-panel { grid-area: tickets; }
 .players-page .board-panel { grid-area: board; }
 .players-page .prizes-panel { grid-area: prizes; }
 .players-page .prizes-panel .prize-list { grid-template-columns: 1fr; margin: 0; }
@@ -585,6 +586,56 @@ a.btn { color: inherit; text-decoration: none; }
 .now { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
 .players-page .last-ball .ball, .players-page .last-ball .placeholder { width: 104px; font-size: 2.5rem; }
 .players-page .history-list { flex-wrap: wrap; overflow: visible; }
+
+/* ---------- My tickets (players' screen) ---------- */
+.tickets-panel { --dab: #e0245e; }
+.tickets-actions { display: flex; gap: 6px; }
+.enable-alerts { margin-bottom: 12px; animation: pulse 1.4s infinite; }
+.tickets-empty { padding: 14px; border: 2px dashed var(--border); border-radius: 12px; text-align: center; }
+.tickets-empty p { margin: 6px 0 12px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+.near-box { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(255, 198, 0, 0.1); }
+.near-box .label { margin-bottom: 4px; color: var(--gold); }
+.near-list { margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
+.near-list li { padding: 3px 0; }
+.near-list b { color: var(--gold); }
+.ticket-list { display: flex; flex-direction: column; gap: 12px; }
+.ticket-card { padding: 8px; border: 2px solid transparent; border-radius: 12px; background: #f5f8ff; color: var(--ink); }
+.ticket-card.full { border-color: var(--gold); box-shadow: 0 0 18px rgba(255, 198, 0, 0.7); }
+.ticket-head { display: flex; justify-content: space-between; gap: 8px; margin: 0 2px 6px; color: var(--brand-navy); font-size: 0.85rem; font-weight: 700; }
+.ticket-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ticket-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-auto-rows: 34px; overflow: hidden; border: 1.5px solid var(--brand-navy); border-radius: 6px; }
+.tcell { display: grid; place-items: center; border-right: 1px solid #cfd8ea; border-bottom: 1px solid #cfd8ea; color: var(--brand-navy); font-size: 1.05rem; font-weight: 800; }
+.tcell:nth-child(9n) { border-right: 0; }
+.tcell:nth-last-child(-n+9) { border-bottom: 0; }
+.tcell.hit { color: #fff; background: radial-gradient(circle, var(--dab) 0 58%, transparent 61%); }
+.tcell.need { background: #fff6d6; box-shadow: inset 0 0 0 2px var(--gold); }
+.ticket-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ttag { padding: 2px 7px; border-radius: 999px; background: #e4eaf7; color: #4a5a7a; font-size: 0.7rem; font-weight: 600; }
+.ttag.won { background: var(--gold); color: var(--ink); font-weight: 800; }
+.ttag.near { background: #fff3cd; color: #8a5a00; font-weight: 800; }
+.ttag.taken { opacity: 0.55; text-decoration: line-through; }
+.ttag.warn { background: #fde2e8; color: #a3123d; font-weight: 800; }
+.players-page .tile.mine::before { content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.players-page .tile.hot { z-index: 1; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); animation: hot-glow 1.1s ease-in-out infinite; }
+@keyframes hot-glow { 50% { box-shadow: 0 0 0 3px var(--gold), 0 0 16px 4px var(--gold); } }
+.tickets-dialog { max-height: 92vh; overflow-y: auto; }
+.tickets-dialog textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  font: 0.85rem ui-monospace, Consolas, monospace;
+  resize: vertical;
+}
+.tickets-dialog .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.tickets-dialog details { margin-top: 6px; font-size: 0.85rem; }
+.tickets-dialog code { font-size: 0.8rem; }
+.steps { margin: 8px 0 14px; padding-left: 20px; }
+.steps li { margin-bottom: 14px; line-height: 1.45; }
+.check { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.win-overlay { z-index: 55; cursor: default; }
+.win-line { margin: 4px 0; color: var(--gold); font-size: clamp(1.3rem, 5vmin, 2.6rem); font-weight: 800; }
 
 /* ---------- Phones & small tablets ---------- */
 @media (max-width: 820px) {
@@ -625,7 +676,7 @@ a.btn { color: inherit; text-decoration: none; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 900px) {
-  .players-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "now" "board" "prizes"; gap: 10px; padding: 8px; }
+  .players-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "now" "tickets" "board" "prizes"; gap: 10px; padding: 8px; }
   .players-page .last-ball .ball, .players-page .last-ball .placeholder { width: 76px; font-size: 1.9rem; }
 }
 @media (max-width: 820px) {
