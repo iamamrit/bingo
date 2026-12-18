@@ -39,6 +39,27 @@
       <div id="historyList" class="history-list"></div>
     </section>
 
+    <section class="panel tickets-panel" id="ticketsPanel" aria-label="My tickets">
+      <div class="panel-head">
+        <h2>🎟️ My tickets</h2>
+        <div class="tickets-actions">
+          <button type="button" id="addTicketsBtn" class="btn small">📸 Add</button>
+          <button type="button" id="manageTicketsBtn" class="btn small ghost" title="Edit tickets, share, alert settings" hidden>⚙️</button>
+        </div>
+      </div>
+      <button type="button" id="enableAlertsBtn" class="btn primary wide enable-alerts" hidden>🔔 Enable alerts (sound &amp; vibration)</button>
+      <div id="ticketsEmpty" class="tickets-empty">
+        <b>👋 Add your tickets</b>
+        <p>Snap a photo of your Tambola tickets, let ChatGPT read the numbers, and paste its answer here. Your tickets then get marked automatically as numbers are called, and you'll be alerted when you're close or win.</p>
+        <button type="button" id="emptyAddBtn" class="btn primary">📸 Add from photo</button>
+      </div>
+      <div id="nearBox" class="near-box" hidden>
+        <div class="label">🔥 One number away</div>
+        <ul id="nearList" class="near-list"></ul>
+      </div>
+      <div id="ticketList" class="ticket-list"></div>
+    </section>
+
     <section class="panel board-panel" aria-label="Board">
       <div class="panel-head">
         <h2>Board</h2>
@@ -58,9 +79,62 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
 
+  <!-- Add tickets from a photo (via ChatGPT) -->
+  <dialog id="addDialog" class="dialog tickets-dialog">
+    <h2>📸 Add tickets from a photo</h2>
+    <ol class="steps">
+      <li><b>Copy the prompt</b>
+        <div class="row"><button type="button" id="copyPromptBtn" class="btn primary small">📋 Copy ChatGPT prompt</button></div>
+        <details><summary>See the prompt</summary><textarea id="promptText" rows="8" readonly></textarea></details>
+      </li>
+      <li><b>Open ChatGPT</b>, attach a clear, straight photo of your tickets, paste the prompt and send.
+        <div class="row"><a class="btn small" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div>
+      </li>
+      <li><b>Copy ChatGPT's answer</b> (use the Copy button on its code box) and paste it here:
+        <textarea id="importText" rows="5" spellcheck="false" placeholder="Ticket 396: 19 31 54 62 83 | 3 25 40 65 89 | 27 42 59 76 90"></textarea>
+        <div class="row">
+          <button type="button" id="pasteBtn" class="btn small">📋 Paste</button>
+          <button type="button" id="importBtn" class="btn primary small">✅ Add tickets</button>
+        </div>
+      </li>
+      <li><b>Compare</b> each new ticket with your paper ticket. Fix any mistakes under ⚙️.</li>
+    </ol>
+    <div class="dialog-actions"><button type="button" class="btn ghost" data-close>Close</button></div>
+  </dialog>
+
+  <!-- Edit / share tickets, alert settings -->
+  <dialog id="manageDialog" class="dialog tickets-dialog">
+    <h2>⚙️ My tickets</h2>
+    <label class="field">Edit tickets (one per line)
+      <textarea id="ticketText" rows="6" spellcheck="false" placeholder="No tickets yet"></textarea>
+    </label>
+    <p class="muted small">Format: <code>Ticket 396: top row | middle row | bottom row</code>, or 15 numbers row by row. Delete a line to remove that ticket.</p>
+    <div class="row">
+      <button type="button" id="saveTicketsBtn" class="btn primary small">Save tickets</button>
+      <button type="button" id="shareTicketsBtn" class="btn small">📤 Share my tickets</button>
+      <button type="button" id="manageAddBtn" class="btn small">📸 Add from photo</button>
+    </div>
+    <label class="check"><input type="checkbox" id="optSound"> 🔊 Sound alerts</label>
+    <label class="check"><input type="checkbox" id="optVibrate"> 📳 Vibration</label>
+    <div class="row"><button type="button" id="testWinBtn" class="btn small">Test win alert</button></div>
+    <div class="dialog-actions"><button type="button" class="btn ghost" data-close>Done</button></div>
+  </dialog>
+
+  <!-- Win alert -->
+  <div id="winOverlay" class="overlay win-overlay" hidden>
+    <div class="overlay-content">
+      <div class="overlay-ball"><span class="emoji">🎉</span></div>
+      <div class="overlay-title">TAMBOLA!</div>
+      <div id="winList" class="overlay-subtitle"></div>
+      <p class="overlay-subtitle">Shout now and claim it with the host!</p>
+      <button type="button" id="winOkBtn" class="btn primary big">Got it 🙌</button>
+    </div>
+  </div>
+
   <script src="js/firebase-config.js"></script>
   <script src="js/cloud.js"></script>
   <script src="js/hints.js"></script>
+  <script src="js/my-tickets.js"></script>
   <script src="js/players.js"></script>
 </body>
 </html>
